@@ -9,6 +9,8 @@ export interface ArticleViewPayload {
   title: string;
   excerpt: string | null;
   accessLevel: ArticleAccessLevel;
+  /** Set by PremiumContentProxy when access was denied; the fields below are omitted. */
+  locked?: boolean;
   body?: string;
   media?: { type: MediaType; url: string; caption: string | null }[];
   poll?: { question: string; options: { id: string; label: string }[] };
@@ -17,6 +19,8 @@ export interface ArticleViewPayload {
     questions: { id: string; text: string; options: { id: string; label: string }[] }[];
   };
 }
+
+export type ArticlePreview = Pick<ArticleViewPayload, 'id' | 'kind' | 'title' | 'excerpt' | 'accessLevel'>;
 
 /**
  * Component shared with the Decorator step (ArticleView -> AdInjectingDecorator,

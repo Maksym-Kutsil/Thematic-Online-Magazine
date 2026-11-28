@@ -10,7 +10,7 @@
 | Factory Method | Creational | `ContentFactory`/`ContentCreator` family (`apps/api/src/modules/articles/content/`) — produces `ArticleView` for article/quiz/poll/gallery; `AccessPolicyFactory` (`apps/api/src/modules/subscriptions/access-policy/`) — produces `AccessPolicy` for Free/Premium | реалізовано |
 | Builder | Creational | `SpecialIssueBuilder` + `SpecialIssueDirector` (`apps/api/src/modules/issues/builder/`) — складає `SpecialIssueBlueprint` для «Журналу місяця» крок за кроком | реалізовано |
 | Composite | Structural | `ContentNode` (`apps/api/src/common/composite/`) + `ArticleNode` (leaf), `RubricNode`/`IssueNode`/`CollectionNode` (composites) — uniform tree over `Issue`→`Rubric`→`Article` and `Collection`→`Article` | реалізовано |
-| Proxy | Structural | `PremiumContentProxy` — приховує ексклюзивний контент | не реалізовано |
+| Proxy | Structural | `PremiumContentProxy` (`apps/api/src/modules/articles/content/premium-content-proxy.ts`) — guards the real `ArticleView`, returns a teaser (no body/media) when `AccessPolicy` denies access, without ever invoking the real view | реалізовано |
 | Decorator | Structural | `ArticleView`: `AdInjectingDecorator`, `SponsorLabelDecorator` | не реалізовано |
 | Adapter | Structural | Поширення в соцмережі: Facebook / X / Telegram | не реалізовано |
 | State | Behavioural | Життєвий цикл статті: draft → review → published → archived | не реалізовано |
