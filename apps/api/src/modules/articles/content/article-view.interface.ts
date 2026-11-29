@@ -18,6 +18,16 @@ export interface ArticleViewPayload {
     title: string;
     questions: { id: string; text: string; options: { id: string; label: string }[] }[];
   };
+  /** Appended by AdInjectingDecorator; one entry per wrap. */
+  ads?: AdCreative[];
+  /** Set by SponsorLabelDecorator. */
+  sponsorLabel?: string;
+}
+
+export interface AdCreative {
+  campaignId: string;
+  creativeUrl: string;
+  targetUrl: string;
 }
 
 export type ArticlePreview = Pick<ArticleViewPayload, 'id' | 'kind' | 'title' | 'excerpt' | 'accessLevel'>;
