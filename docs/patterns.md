@@ -15,7 +15,7 @@
 | Adapter | Structural | `SocialShareAdapter` (Target, `apps/api/src/modules/articles/share/`) + `FacebookShareAdapter`/`XShareAdapter`/`TelegramShareAdapter` wrapping incompatible `*SdkClient` adaptees | реалізовано |
 | State | Behavioural | `ArticleLifecycle` (Context) + `DraftState`/`ReviewState`/`PublishedState`/`ArchivedState` (`apps/api/src/modules/articles/lifecycle/`) — draft → review → published → archived, invalid transitions throw `InvalidArticleTransitionError` | реалізовано |
 | Strategy | Behavioural | `AccessPolicy` (Free/Premium, from Factory Method step) + `RecommendationStrategy` (`SameCategoryRecommendationStrategy`/`MostPopularRecommendationStrategy` via `RecommendationEngine`) + `AdSelectionStrategy` (`RandomAdSelectionStrategy`/`PlacementMatchAdSelectionStrategy` via `AdSelector`) | реалізовано |
-| Observer | Behavioural | Сповіщення: новий випуск, ексклюзив, акції партнерів, активація підписки | не реалізовано |
+| Observer | Behavioural | `NotificationCenter` (Subject) + `EmailNotificationObserver`/`InAppNotificationObserver`/`PushNotificationObserver` (`apps/api/src/modules/notifications/observer/`) — новий випуск, ексклюзив, акції партнерів, активація підписки | реалізовано |
 | Chain of Responsibility | Behavioural | Модерація коментарів: спам → лайка → посилання | не реалізовано |
 | Template Method | Behavioural | Підрахунок результатів тестів і опитувань | не реалізовано |
 
