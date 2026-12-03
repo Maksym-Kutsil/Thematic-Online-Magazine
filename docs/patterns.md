@@ -17,7 +17,7 @@
 | Strategy | Behavioural | `AccessPolicy` (Free/Premium, from Factory Method step) + `RecommendationStrategy` (`SameCategoryRecommendationStrategy`/`MostPopularRecommendationStrategy` via `RecommendationEngine`) + `AdSelectionStrategy` (`RandomAdSelectionStrategy`/`PlacementMatchAdSelectionStrategy` via `AdSelector`) | реалізовано |
 | Observer | Behavioural | `NotificationCenter` (Subject) + `EmailNotificationObserver`/`InAppNotificationObserver`/`PushNotificationObserver` (`apps/api/src/modules/notifications/observer/`) — новий випуск, ексклюзив, акції партнерів, активація підписки | реалізовано |
 | Chain of Responsibility | Behavioural | `CommentModerationHandler` (`apps/api/src/modules/comments/moderation/`) — `SpamKeywordHandler` → `ProfanityHandler` → `LinkHandler`, falls through to auto-approve | реалізовано |
-| Template Method | Behavioural | Підрахунок результатів тестів і опитувань | не реалізовано |
+| Template Method | Behavioural | `InteractiveResultCalculator` (`apps/api/src/modules/interactive/template-method/`) — fixed validate→tally→determineResult skeleton; `PollResultCalculator` (vote tally) and `QuizResultCalculator` (score→tier) override only the two varying steps | реалізовано |
 
 ## Ключовий сценарій «разом»
 
