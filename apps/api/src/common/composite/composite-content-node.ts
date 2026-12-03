@@ -21,4 +21,8 @@ export abstract class CompositeContentNode implements ContentNode {
   collectArticles(): Article[] {
     return this.children.flatMap((child) => child.collectArticles());
   }
+
+  getChildren(): ContentNode[] {
+    return [...this.children];
+  }
 }

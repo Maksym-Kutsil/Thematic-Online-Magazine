@@ -9,4 +9,6 @@ export interface ContentNode {
   getTitle(): string;
   countArticles(): number;
   collectArticles(): Article[];
+  /** Direct children; always empty for a leaf. */
+  getChildren(): ContentNode[];
 }

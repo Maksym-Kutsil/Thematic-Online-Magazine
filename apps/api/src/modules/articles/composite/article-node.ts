@@ -16,4 +16,8 @@ export class ArticleNode implements ContentNode {
   collectArticles(): Article[] {
     return [this.article];
   }
+
+  getChildren(): ContentNode[] {
+    return [];
+  }
 }
