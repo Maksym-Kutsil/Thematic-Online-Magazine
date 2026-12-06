@@ -18,6 +18,7 @@ import type { ArticleView, ArticleViewPayload } from './content/article-view.int
 import { ContentFactory } from './content/content-factory.js';
 import { PremiumContentProxy } from './content/premium-content-proxy.js';
 import { SponsorLabelDecorator } from './content/sponsor-label-decorator.js';
+import { getSocialShareAdapters } from './share/social-share-registry.js';
 import { CreateArticleDto } from './dto/create-article.dto.js';
 import type { ArticleTransitionAction } from './dto/transition-article-status.dto.js';
 import { UpdateArticleDto } from './dto/update-article.dto.js';
@@ -171,6 +172,21 @@ export class ArticlesService {
     await this.articlesRepository.increment({ id: article.id }, 'viewsCount', 1);
 
     return decoratedView.render();
+  }
+
+  /** Adapter (GoF): same share() call across Facebook/X/Telegram's incompatible SDKs. */
+  async getShareLinks(slug: string, url: string): Promise<Record<string, string>> {
+    const article = await this.articlesRepository.findOneBy({ slug });
+    if (!article) {
+      throw new NotFoundException('Article not found');
+    }
+
+    const payload = { title: article.title, url, summary: article.excerpt ?? undefined };
+    const links: Record<string, string> = {};
+    for (const adapter of getSocialShareAdapters()) {
+      links[adapter.network] = adapter.share(payload).shareUrl;
+    }
+    return links;
   }
 
   private async applyAdDecorators(view: ArticleView): Promise<ArticleView> {

@@ -13,8 +13,9 @@ export interface ArticleViewPayload {
   locked?: boolean;
   body?: string;
   media?: { type: MediaType; url: string; caption: string | null }[];
-  poll?: { question: string; options: { id: string; label: string }[] };
+  poll?: { id: string; question: string; options: { id: string; label: string }[] };
   quiz?: {
+    id: string;
     title: string;
     questions: { id: string; text: string; options: { id: string; label: string }[] }[];
   };

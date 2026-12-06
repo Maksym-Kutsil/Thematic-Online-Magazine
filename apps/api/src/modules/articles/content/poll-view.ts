@@ -16,6 +16,7 @@ export class PollView implements ArticleView {
       excerpt: this.article.excerpt,
       accessLevel: this.article.accessLevel,
       poll: {
+        id: this.poll.id,
         question: this.poll.question,
         options: (this.poll.options ?? []).map((option) => ({ id: option.id, label: option.label })),
       },

@@ -27,6 +27,11 @@ export class ArticlesController {
     return this.articlesService.read(slug, user?.sub);
   }
 
+  @Get(':slug/share')
+  getShareLinks(@Param('slug') slug: string, @Query('url') url: string) {
+    return this.articlesService.getShareLinks(slug, url);
+  }
+
   @Post()
   @Auth(UserRole.AUTHOR, UserRole.ADMIN)
   create(@Body() dto: CreateArticleDto, @CurrentUser() user: JwtPayload) {

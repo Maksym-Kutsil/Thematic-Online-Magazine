@@ -16,6 +16,7 @@ export class QuizView implements ArticleView {
       excerpt: this.article.excerpt,
       accessLevel: this.article.accessLevel,
       quiz: {
+        id: this.quiz.id,
         title: this.quiz.title,
         questions: (this.quiz.questions ?? []).map((question) => ({
           id: question.id,
