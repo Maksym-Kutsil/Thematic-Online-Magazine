@@ -38,6 +38,11 @@ export class ArticlesController {
     return this.articlesService.getShareLinks(slug, url);
   }
 
+  @Get(':slug/recommendations')
+  getRecommendations(@Param('slug') slug: string) {
+    return this.articlesService.getRecommendations(slug);
+  }
+
   @Post()
   @Auth(UserRole.AUTHOR, UserRole.ADMIN)
   create(@Body() dto: CreateArticleDto, @CurrentUser() user: JwtPayload) {

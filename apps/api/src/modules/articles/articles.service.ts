@@ -8,6 +8,9 @@ import { RandomAdSelectionStrategy } from '../ads/strategy/random-ad-selection-s
 import { Category } from '../categories/entities/category.entity.js';
 import { Poll } from '../interactive/entities/poll.entity.js';
 import { Quiz } from '../interactive/entities/quiz.entity.js';
+import { MostPopularRecommendationStrategy } from '../recommendations/strategy/most-popular-recommendation-strategy.js';
+import { RecommendationEngine } from '../recommendations/strategy/recommendation-engine.js';
+import { SameCategoryRecommendationStrategy } from '../recommendations/strategy/same-category-recommendation-strategy.js';
 import { AccessPolicyFactory } from '../subscriptions/access-policy/access-policy-factory.js';
 import { Subscription } from '../subscriptions/entities/subscription.entity.js';
 import { SubscriptionPlan } from '../subscriptions/entities/subscription-plan.enum.js';
@@ -186,6 +189,36 @@ export class ArticlesService {
     await this.articlesRepository.increment({ id: article.id }, 'viewsCount', 1);
 
     return decoratedView.render();
+  }
+
+  /**
+   * Strategy (GoF): tries the same-category algorithm first, then swaps the
+   * engine's strategy at runtime to top up with the most-popular algorithm
+   * if the current rubric doesn't have enough other articles.
+   */
+  async getRecommendations(slug: string, limit = 4): Promise<Article[]> {
+    const current = await this.articlesRepository.findOneBy({ slug });
+    if (!current) {
+      throw new NotFoundException('Article not found');
+    }
+
+    const candidates = await this.articlesRepository.find({
+      where: { status: ArticleStatus.PUBLISHED },
+      relations: { category: true },
+    });
+
+    const engine = new RecommendationEngine(new SameCategoryRecommendationStrategy());
+    const sameCategory = engine.recommend(candidates, { currentArticle: current, limit });
+    if (sameCategory.length >= limit) {
+      return sameCategory;
+    }
+
+    engine.setStrategy(new MostPopularRecommendationStrategy());
+    const excludeIds = new Set([current.id, ...sameCategory.map((article) => article.id)]);
+    const remaining = candidates.filter((article) => !excludeIds.has(article.id));
+    const topUp = engine.recommend(remaining, { currentArticle: current, limit: limit - sameCategory.length });
+
+    return [...sameCategory, ...topUp];
   }
 
   /** Adapter (GoF): same share() call across Facebook/X/Telegram's incompatible SDKs. */

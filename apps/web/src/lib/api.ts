@@ -191,6 +191,12 @@ export interface AdminReport {
   adImpressions: { views: number; clicks: number };
 }
 
+export interface NotificationFeedItem {
+  message: string;
+  read: boolean;
+  createdAt: string;
+}
+
 export interface IssueSummary {
   id: string;
   title: string;
@@ -222,6 +228,7 @@ export const api = {
   getArticle: (slug: string) => apiFetch<ArticleViewPayload>(`/articles/${slug}`),
   getShareLinks: (slug: string, url: string) =>
     apiFetch<Record<string, string>>(`/articles/${slug}/share?url=${encodeURIComponent(url)}`),
+  getRecommendations: (slug: string) => apiFetch<ArticleSummary[]>(`/articles/${slug}/recommendations`),
 
   listComments: (articleId: string) => apiFetch<CommentDto[]>(`/comments?articleId=${articleId}`),
   postComment: (input: { articleId: string; body: string; parentId?: string }) =>
@@ -283,6 +290,8 @@ export const api = {
   updateIssue: (id: string, input: Partial<{ title: string; description: string; coverImageUrl: string }>) =>
     apiFetch<IssueSummary>(`/issues/${id}`, { method: "PATCH", body: input }),
   deleteIssue: (id: string) => apiFetch<void>(`/issues/${id}`, { method: "DELETE" }),
+
+  getNotificationFeed: () => apiFetch<NotificationFeedItem[]>("/subscriptions/notifications"),
 
   listCommentsModeration: (status?: string) =>
     apiFetch<CommentModerationDto[]>(`/comments/moderation${status ? `?status=${status}` : ""}`),

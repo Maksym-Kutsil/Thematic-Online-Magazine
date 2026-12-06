@@ -2,9 +2,10 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { api, ApiError, type ArticleViewPayload } from "@/lib/api";
+import { api, ApiError, type ArticleSummary, type ArticleViewPayload } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { AdBanner } from "@/components/AdBanner";
+import { ArticleCard } from "@/components/ArticleCard";
 import { CommentSection } from "@/components/CommentSection";
 import { PollWidget } from "@/components/PollWidget";
 import { QuizWidget } from "@/components/QuizWidget";
@@ -16,6 +17,7 @@ export default function ArticlePage({ params }: { params: Promise<{ slug: string
   const [article, setArticle] = useState<ArticleViewPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [recommendations, setRecommendations] = useState<ArticleSummary[]>([]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -27,6 +29,10 @@ export default function ArticlePage({ params }: { params: Promise<{ slug: string
       .catch((err) => setError(err instanceof ApiError ? err.message : "Failed to load article"));
     // re-fetch whenever auth state changes, so locked/unlocked status stays correct
   }, [slug, user]);
+
+  useEffect(() => {
+    api.getRecommendations(slug).then(setRecommendations).catch(() => undefined);
+  }, [slug]);
 
   async function saveToCollection() {
     if (!article) return;
@@ -100,6 +106,18 @@ export default function ArticlePage({ params }: { params: Promise<{ slug: string
       )}
 
       <ShareButtons slug={slug} />
+
+      {recommendations.length > 0 && (
+        <section style={{ marginTop: "2rem" }}>
+          <h2>You might also like</h2>
+          <div className="article-list">
+            {recommendations.map((recommended) => (
+              <ArticleCard key={recommended.id} article={recommended} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <CommentSection articleId={article.id} />
     </article>
   );
