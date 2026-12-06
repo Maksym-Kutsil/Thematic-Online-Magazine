@@ -96,7 +96,14 @@ Guest <|-- Reader <|-- Author <|-- Admin
 
 ## 3. Діаграма класів системи (GoF-патерни позначено кольором)
 
-![Діаграма класів з виділеними GoF-патернами](images/class-diagram.png)
+Повна діаграма — одне широке зображення; нижче вона розділена на 4 частини
+зліва направо (із перекриттям, щоб жоден клас не губився на межі) для
+читабельності (повний файл: `images/class-diagram.png`).
+
+<img src="images/class-diagram-1.png" alt="Діаграма класів, частина 1">
+<img src="images/class-diagram-2.png" alt="Діаграма класів, частина 2">
+<img src="images/class-diagram-3.png" alt="Діаграма класів, частина 3">
+<img src="images/class-diagram-4.png" alt="Діаграма класів, частина 4">
 
 Джерело діаграми: [`docs/class-diagram.puml`](class-diagram.puml). Кожен клас,
 що бере участь у реалізації конкретного GoF-патерна, позначений стереотипом
@@ -120,10 +127,14 @@ Guest <|-- Reader <|-- Author <|-- Admin
 | 🔴 червоний `#F4A8A8` | **Chain of Responsibility** | Behavioural | `CommentModerationHandler` → `SpamKeywordHandler`/`ProfanityHandler`/`LinkHandler` |
 | 🟢 м'ятний `#BFD8D2` | **Template Method** | Behavioural | `InteractiveResultCalculator` → `PollResultCalculator`/`QuizResultCalculator` |
 
+<div class="keep3">
+
 ### 3.1 Singleton — `AppConfig`
 
 **Клас:** `apps/api/src/common/config/app-config.ts` — приватний конструктор
 + статичний `getInstance()`.
+
+</div>
 
 **Актуальність:** конфігурація застосунку (параметри БД, JWT-секрет, порт)
 повинна існувати в єдиному екземплярі й читатись з `.env` лише один раз за
@@ -133,11 +144,15 @@ Guest <|-- Reader <|-- Author <|-- Admin
 щоб продемонструвати класичний GoF-Singleton, а не покладатися на
 DI-контейнер Nest, який сам по собі приховав би патерн за "магією" фреймворка.
 
+<div class="keep3">
+
 ### 3.2 Factory Method — `ContentFactory`, `AccessPolicyFactory`
 
 **Класи:** `apps/api/src/modules/articles/content/content-factory.ts` (інтерфейс
 `ArticleView` + продукти `ArticleContentView`/`PollContentView`/
 `QuizContentView`/`GalleryContentView`); `apps/api/src/modules/subscriptions/access-policy/access-policy-factory.ts`.
+
+</div>
 
 **Актуальність:** стаття в журналі може бути звичайним текстом, галереєю,
 опитуванням або тестом — потрібен спосіб приховати конкретний тип подання від
@@ -148,9 +163,13 @@ DI-контейнер Nest, який сам по собі приховав би 
 визначає продукт за вмістом, а не за явним прапорцем типу — демонструє
 Information Expert (GRASP): фабрика сама "знає", який вид контенту створити.
 
+<div class="keep3">
+
 ### 3.3 Builder — `SpecialIssueBuilder` / `SpecialIssueDirector`
 
 **Класи:** `apps/api/src/modules/issues/builder/`.
+
+</div>
 
 **Актуальність:** "Журнал місяця" (спецвипуск) — складний об'єкт, що
 збирається покроково з кількох незалежних частин (період, опис, обкладинка,
@@ -160,11 +179,15 @@ Information Expert (GRASP): фабрика сама "знає", який вид 
 випуск", а `SpecialIssueBuilder` залишається придатним для інших сценаріїв
 збірки спецвипуску без дублювання кроків.
 
+<div class="keep3">
+
 ### 3.4 Composite — `ContentNode`
 
 **Класи:** `apps/api/src/common/composite/` — інтерфейс `ContentNode` з
 методами `getTitle()`, `countArticles()`, `collectArticles()`, `getChildren()`;
 листок `ArticleNode`; композити `RubricNode`, `IssueNode`, `CollectionNode`.
+
+</div>
 
 **Актуальність:** і "Журнал" (Issue → Rubric → Article), і "Підбірка читача"
 (Collection → Article) — це дерева довільної вкладеності, над якими потрібні
@@ -175,9 +198,13 @@ Information Expert (GRASP): фабрика сама "знає", який вид 
 обходить його через єдиний інтерфейс `ContentNode`, не розрізняючи типи
 вузлів у коді контролера/сервіса.
 
+<div class="keep3">
+
 ### 3.5 Proxy — `PremiumContentProxy`
 
 **Клас:** `apps/api/src/modules/articles/content/premium-content-proxy.ts`.
+
+</div>
 
 **Актуальність:** преміум-контент (ексклюзивні фото/відео) не повинен
 потрапляти в тіло відповіді API, якщо в користувача немає активної
@@ -189,11 +216,15 @@ Strategy/Factory Method) і або делегує виклик `render()` реа
 `ArticleView`, або повертає "урізаний" teaser-об'єкт (без `body`/`media`),
 жодного разу не викликаючи метод реального об'єкта, якщо доступ заборонено.
 
+<div class="keep3">
+
 ### 3.6 Decorator — `ArticleViewDecorator`
 
 **Класи:** `apps/api/src/modules/articles/content/` — абстрактний
 `ArticleViewDecorator`, конкретні `AdInjectingDecorator`,
 `SponsorLabelDecorator`.
+
+</div>
 
 **Актуальність:** реклама і мітка спонсора — наскрізна функціональність, що
 додається поверх будь-якого вигляду статті (включно з результатом Proxy),
@@ -204,12 +235,16 @@ Strategy/Factory Method) і або делегує виклик `render()` реа
 TypeScript (`@Injectable` тощо) — щоб продемонструвати саме структурний
 GoF-патерн Decorator, а не синтаксичну особливість мови.
 
+<div class="keep3">
+
 ### 3.7 Adapter — `SocialShareAdapter`
 
 **Класи:** `apps/api/src/modules/articles/share/` — цільовий інтерфейс
 `SocialShareAdapter.share()`, адаптери `FacebookShareAdapter`,
 `XShareAdapter`, `TelegramShareAdapter`, що обгортають несумісні
 "SDK-клієнти" цих мереж.
+
+</div>
 
 **Актуальність:** кожна соцмережа має свій спосіб формування посилання
 "поширити" — додаток повинен звертатись до всіх трьох однаково, через
@@ -218,11 +253,15 @@ GoF-патерн Decorator, а не синтаксичну особливіст�
 **Особливість:** реєстр адаптерів (`getSocialShareAdapters()`) дозволяє
 додати нову соцмережу, не змінюючи код сервіса статей.
 
+<div class="keep3">
+
 ### 3.8 State — `ArticleLifecycle`
 
 **Класи:** `apps/api/src/modules/articles/lifecycle/` — контекст
 `ArticleLifecycle`, стани `DraftState` → `ReviewState` → `PublishedState` →
 `ArchivedState`.
+
+</div>
 
 **Актуальність:** стаття проходить чіткий життєвий цикл
 (чернетка → на модерації → опублікована → в архіві), і набір дозволених дій
@@ -233,12 +272,16 @@ GoF-патерн Decorator, а не синтаксичну особливіст�
 `InvalidArticleTransitionError`, який контролер перетворює на `400 Bad
 Request`, а не дає впасти серверу з `500`.
 
+<div class="keep3">
+
 ### 3.9 Strategy — `AccessPolicy`, `RecommendationStrategy`, `AdSelectionStrategy`
 
 **Класи:** `apps/api/src/modules/subscriptions/access-policy/` (`Free/PremiumAccessPolicy`),
 `apps/api/src/modules/recommendations/strategy/` (`SameCategory/MostPopularRecommendationStrategy`
 + контекст `RecommendationEngine`), `apps/api/src/modules/ads/strategy/`
 (`Random/PlacementMatchAdSelectionStrategy` + контекст `AdSelector`).
+
+</div>
 
 **Актуальність:** три незалежні місця, де потрібно підміняти алгоритм без
 зміни клієнтського коду: (1) правило доступу до контенту залежно від плану
@@ -251,11 +294,15 @@ Request`, а не дає впасти серверу з `500`.
 інших статей — класична демонстрація Strategy в реальному, а не лише
 тестовому сценарії.
 
+<div class="keep3">
+
 ### 3.10 Observer — `NotificationCenter`
 
 **Класи:** `apps/api/src/modules/notifications/observer/` — суб'єкт
 `NotificationCenter`, спостерігачі `EmailNotificationObserver`,
 `InAppNotificationObserver`, `PushNotificationObserver`.
+
+</div>
 
 **Актуальність:** одна подія (наприклад, активація підписки) повинна
 одночасно піти кількома незалежними каналами сповіщень, що можуть додаватись
@@ -267,10 +314,14 @@ Request`, а не дає впасти серверу з `500`.
 in-app-каналу доступний адміністратору через `GET /subscriptions/notifications`
 і відображений на сторінці `/admin/notifications`.
 
+<div class="keep3">
+
 ### 3.11 Chain of Responsibility — `CommentModerationHandler`
 
 **Класи:** `apps/api/src/modules/comments/moderation/` — `SpamKeywordHandler`
 → `ProfanityHandler` → `LinkHandler`, з неявним фінальним "авто-схваленням".
+
+</div>
 
 **Актуальність:** новий коментар повинен пройти послідовність незалежних
 перевірок (спам-слова, лайка, посилання), кожна з яких може або остаточно
@@ -281,12 +332,16 @@ in-app-каналу доступний адміністратору через `
 видно і в стрічці коментарів, і в адмін-черзі модерації
 (`GET /comments/moderation`).
 
+<div class="keep3">
+
 ### 3.12 Template Method — `InteractiveResultCalculator`
 
 **Класи:** `apps/api/src/modules/interactive/template-method/` —
 абстрактний `calculate()` зі структурою `validate → tally → determineResult`;
 `PollResultCalculator` (підрахунок голосів) і `QuizResultCalculator`
 (підрахунок балів → визначення рівня) перевизначають лише змінні кроки.
+
+</div>
 
 **Актуальність:** підрахунок результатів опитування і тесту концептуально
 однаковий (зібрати відповіді → підсумувати → сформувати результат), але
@@ -441,81 +496,101 @@ seed`, `npm run dev:api` + `npm run dev:web`), зняті автоматизов
 
 ### 7.1 Публічна частина (неавторизований відвідувач)
 
-**Головна сторінка** — список статей з фільтром за рубриками:
+<div class="shot">
+<p><b>Головна сторінка</b> — список статей з фільтром за рубриками:</p>
+<img src="images/screenshots/01-home.png" alt="Головна сторінка">
+</div>
 
-![Головна сторінка](images/screenshots/01-home.png)
+<div class="shot">
+<p><b>Безкоштовна стаття з опитуванням</b> (Factory Method визначив <code>kind: poll</code>):</p>
+<img src="images/screenshots/02-article-free-poll.png" alt="Безкоштовна стаття з опитуванням">
+</div>
 
-**Безкоштовна стаття з опитуванням** (Factory Method визначив `kind: poll`):
+<div class="shot">
+<p><b>Преміум-стаття — пейвол</b> для неавторизованого читача (Proxy приховує тіло
+статті, <code>AccessPolicy</code> через Strategy забороняє доступ):</p>
+<img src="images/screenshots/03-article-paywall.png" alt="Пейвол преміум-статті">
+</div>
 
-![Безкоштовна стаття з опитуванням](images/screenshots/02-article-free-poll.png)
+<div class="shot">
+<p><b>Реєстрація</b> / <b>Вхід</b>:</p>
+<div class="shot-row">
+<img src="images/screenshots/04-register.png" alt="Сторінка реєстрації">
+<img src="images/screenshots/05-login.png" alt="Сторінка входу">
+</div>
+</div>
 
-**Преміум-стаття — пейвол** для неавторизованого читача (Proxy приховує тіло
-статті, `AccessPolicy` через Strategy забороняє доступ):
-
-![Пейвол преміум-статті](images/screenshots/03-article-paywall.png)
-
-**Реєстрація** / **Вхід**:
-
-![Сторінка реєстрації](images/screenshots/04-register.png)
-![Сторінка входу](images/screenshots/05-login.png)
-
-**Спецвипуски** — список і дерево рубрика → статті (Composite):
-
-![Список спецвипусків](images/screenshots/06-issues.png)
-![Деталі спецвипуску](images/screenshots/07-issue-detail.png)
+<div class="shot">
+<p><b>Спецвипуски</b> — список і дерево рубрика → статті (Composite):</p>
+<div class="shot-row">
+<img src="images/screenshots/06-issues.png" alt="Список спецвипусків">
+<img src="images/screenshots/07-issue-detail.png" alt="Деталі спецвипуску">
+</div>
+</div>
 
 ### 7.2 Читач (авторизований)
 
-**Та сама стаття** після голосування в опитуванні, збереження в підбірку і
+<div class="shot">
+<p><b>Та сама стаття</b> після голосування в опитуванні, збереження в підбірку і
 залишення коментаря — видно оновлені результати опитування, рекомендацію
-"You might also like" (Strategy) і стрічку коментарів:
+"You might also like" (Strategy) і стрічку коментарів:</p>
+<img src="images/screenshots/08-article-poll-voted-commented.png" alt="Стаття після голосування, збереження і коментаря">
+</div>
 
-![Стаття після голосування, збереження і коментаря](images/screenshots/08-article-poll-voted-commented.png)
+<div class="shot">
+<p><b>Реєстрація нового читача + оформлення преміум-підписки</b> (симуляція оплати,
+подія Observer публікується одразу після успішного чекауту):</p>
+<div class="shot-row">
+<img src="images/screenshots/09-subscribe-before.png" alt="Сторінка підписки перед оформленням">
+<img src="images/screenshots/10-subscribe-toast.png" alt="Toast після симуляції оплати">
+</div>
+</div>
 
-**Реєстрація нового читача + оформлення преміум-підписки** (симуляція оплати,
-подія Observer публікується одразу після успішного чекауту):
+<div class="shot">
+<p><b>Преміум-стаття розблокована</b> для читача з активною підпискою (Proxy
+пропускає виклик до реального <code>ArticleView</code>, Decorator додає рекламу й мітку
+спонсора):</p>
+<img src="images/screenshots/11-article-unlocked.png" alt="Розблокована преміум-стаття">
+</div>
 
-![Сторінка підписки перед оформленням](images/screenshots/09-subscribe-before.png)
-![Toast після симуляції оплати](images/screenshots/10-subscribe-toast.png)
-
-**Преміум-стаття розблокована** для читача з активною підпискою (Proxy
-пропускає виклик до реального `ArticleView`, Decorator додає рекламу й мітку
-спонсора):
-
-![Розблокована преміум-стаття](images/screenshots/11-article-unlocked.png)
-
-**Профіль читача** — статус підписки, збережені підбірки:
-
-![Профіль користувача](images/screenshots/12-profile.png)
+<div class="shot">
+<p><b>Профіль читача</b> — статус підписки, збережені підбірки:</p>
+<img src="images/screenshots/12-profile.png" alt="Профіль користувача">
+</div>
 
 ### 7.3 Адміністратор
 
-**Звіти** — агреговані показники по користувачах/статтях/коментарях/
-підписках/рекламі (`GET /admin/reports`):
+<div class="shot">
+<p><b>Звіти</b> — агреговані показники по користувачах/статтях/коментарях/
+підписках/рекламі (<code>GET /admin/reports</code>):</p>
+<img src="images/screenshots/13-admin-reports.png" alt="Адмін: звіти">
+</div>
 
-![Адмін: звіти](images/screenshots/13-admin-reports.png)
+<div class="shot">
+<p><b>Управління статтями</b> — таблиця з усіма статтями незалежно від статусу та
+кнопками переходів життєвого циклу (State):</p>
+<img src="images/screenshots/14-admin-articles.png" alt="Адмін: статті">
+</div>
 
-**Управління статтями** — таблиця з усіма статтями незалежно від статусу та
-кнопками переходів життєвого циклу (State):
+<div class="shot">
+<p><b>Конструктор щомісячного випуску</b> (Builder) — вибір статей по рубриках:</p>
+<img src="images/screenshots/15-admin-issue-new.png" alt="Адмін: новий спецвипуск">
+</div>
 
-![Адмін: статті](images/screenshots/14-admin-articles.png)
+<div class="shot">
+<p><b>Черга модерації коментарів</b> (результат роботи Chain of Responsibility):</p>
+<img src="images/screenshots/16-admin-comments.png" alt="Адмін: модерація коментарів">
+</div>
 
-**Конструктор щомісячного випуску** (Builder) — вибір статей по рубриках:
-
-![Адмін: новий спецвипуск](images/screenshots/15-admin-issue-new.png)
-
-**Черга модерації коментарів** (результат роботи Chain of Responsibility):
-
-![Адмін: модерація коментарів](images/screenshots/16-admin-comments.png)
-
-**Стрічка сповіщень** (Observer) — подія `subscription-activated`, щойно
-опублікована під час оформлення підписки читачем вище:
-
-![Адмін: сповіщення](images/screenshots/17-admin-notifications.png)
+<div class="shot">
+<p><b>Стрічка сповіщень</b> (Observer) — подія <code>subscription-activated</code>, щойно
+опублікована під час оформлення підписки читачем вище:</p>
+<img src="images/screenshots/17-admin-notifications.png" alt="Адмін: сповіщення">
+</div>
 
 ### 7.4 Swagger-документація REST API
 
-![Swagger UI](images/screenshots/18-swagger.png)
+<img src="images/screenshots/18-swagger.png" alt="Swagger UI">
 
 ---
 
