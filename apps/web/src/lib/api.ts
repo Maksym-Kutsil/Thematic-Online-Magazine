@@ -150,6 +150,65 @@ export interface CollectionDetail {
   articles: { id: string; slug: string; title: string; excerpt: string | null }[];
 }
 
+export type ArticleStatusValue = "draft" | "review" | "published" | "archived";
+export type ArticleTransitionAction = "submit-for-review" | "publish" | "archive" | "revert-to-draft";
+
+export interface ArticleAdminDto {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  body: string;
+  status: ArticleStatusValue;
+  accessLevel: "free" | "premium";
+  publishedAt: string | null;
+  viewsCount: number;
+  authorId: string;
+  categoryId: string;
+  issueId: string | null;
+  category: { id: string; name: string; slug: string };
+}
+
+export interface CreateArticleInput {
+  title: string;
+  slug: string;
+  excerpt?: string;
+  body: string;
+  accessLevel: "free" | "premium";
+  categoryId: string;
+  issueId?: string;
+}
+
+export interface CommentModerationDto extends CommentDto {
+  articleTitle: string;
+}
+
+export interface AdminReport {
+  users: { total: number; byRole: Record<string, number> };
+  articles: { total: number; byStatus: Record<string, number> };
+  comments: { total: number; byStatus: Record<string, number> };
+  subscriptions: { activePremium: number; totalRevenue: number };
+  adImpressions: { views: number; clicks: number };
+}
+
+export interface IssueSummary {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  coverImageUrl: string | null;
+  publishedAt: string | null;
+}
+
+export interface CreateMonthlyIssueInput {
+  year: number;
+  month: number;
+  description?: string;
+  coverImageUrl?: string;
+  publishNow?: boolean;
+  sections: { categoryId: string; articleIds: string[] }[];
+}
+
 export const api = {
   register: (input: { email: string; password: string; displayName: string }) =>
     apiFetch<AuthResponse>("/auth/register", { method: "POST", body: input }),
@@ -199,4 +258,35 @@ export const api = {
 
   trackAdImpression: (input: { campaignId: string; articleId?: string; type: "view" | "click" }) =>
     apiFetch<unknown>("/ads/impressions", { method: "POST", body: input }),
+
+  // Admin
+  getAdminReports: () => apiFetch<AdminReport>("/admin/reports"),
+
+  listArticlesAdmin: () => apiFetch<ArticleAdminDto[]>("/articles/admin/all"),
+  createArticle: (input: CreateArticleInput) =>
+    apiFetch<ArticleAdminDto>("/articles", { method: "POST", body: input }),
+  updateArticle: (id: string, input: Partial<CreateArticleInput>) =>
+    apiFetch<ArticleAdminDto>(`/articles/${id}`, { method: "PATCH", body: input }),
+  transitionArticleStatus: (id: string, action: ArticleTransitionAction) =>
+    apiFetch<ArticleAdminDto>(`/articles/${id}/status`, { method: "PATCH", body: { action } }),
+  deleteArticle: (id: string) => apiFetch<void>(`/articles/${id}`, { method: "DELETE" }),
+
+  createCategory: (input: { name: string; slug: string; description?: string }) =>
+    apiFetch<CategoryDto>("/categories", { method: "POST", body: input }),
+  updateCategory: (id: string, input: Partial<{ name: string; slug: string; description: string }>) =>
+    apiFetch<CategoryDto>(`/categories/${id}`, { method: "PATCH", body: input }),
+  deleteCategory: (id: string) => apiFetch<void>(`/categories/${id}`, { method: "DELETE" }),
+
+  listIssuesAdmin: () => apiFetch<IssueSummary[]>("/issues"),
+  createMonthlyIssue: (input: CreateMonthlyIssueInput) =>
+    apiFetch<IssueSummary>("/issues/monthly", { method: "POST", body: input }),
+  updateIssue: (id: string, input: Partial<{ title: string; description: string; coverImageUrl: string }>) =>
+    apiFetch<IssueSummary>(`/issues/${id}`, { method: "PATCH", body: input }),
+  deleteIssue: (id: string) => apiFetch<void>(`/issues/${id}`, { method: "DELETE" }),
+
+  listCommentsModeration: (status?: string) =>
+    apiFetch<CommentModerationDto[]>(`/comments/moderation${status ? `?status=${status}` : ""}`),
+  moderateComment: (id: string, status: string) =>
+    apiFetch<CommentDto>(`/comments/${id}/status`, { method: "PATCH", body: { status } }),
+  deleteComment: (id: string) => apiFetch<void>(`/comments/${id}`, { method: "DELETE" }),
 };

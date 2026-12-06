@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AppConfig } from './common/config/app-config.js';
 import { entities } from './database/entities.js';
+import { AdminModule } from './modules/admin/admin.module.js';
 import { AdsModule } from './modules/ads/ads.module.js';
 import { ArticlesModule } from './modules/articles/articles.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -35,6 +36,7 @@ const config = AppConfig.getInstance();
     CollectionsModule,
     SubscriptionsModule,
     AdsModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

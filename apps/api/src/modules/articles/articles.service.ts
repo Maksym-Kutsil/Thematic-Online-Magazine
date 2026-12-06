@@ -54,6 +54,20 @@ export class ArticlesService {
     return query.getMany();
   }
 
+  /** Admin sees every article regardless of status; an author only sees their own. */
+  async listForAdmin(currentUser: { id: string; role: UserRole }): Promise<Article[]> {
+    const query = this.articlesRepository
+      .createQueryBuilder('article')
+      .leftJoinAndSelect('article.category', 'category')
+      .orderBy('article.createdAt', 'DESC');
+
+    if (currentUser.role !== UserRole.ADMIN) {
+      query.where('article.authorId = :authorId', { authorId: currentUser.id });
+    }
+
+    return query.getMany();
+  }
+
   async create(authorId: string, dto: CreateArticleDto): Promise<Article> {
     await this.assertCategoryExists(dto.categoryId);
     const article = this.articlesRepository.create({

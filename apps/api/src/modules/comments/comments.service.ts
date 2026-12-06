@@ -22,6 +22,24 @@ export class CommentsService {
     });
   }
 
+  /** Admin moderation queue: every comment, optionally filtered by status. */
+  async listModerationQueue(status?: CommentStatus): Promise<(Comment & { articleTitle: string })[]> {
+    const query = this.commentsRepository
+      .createQueryBuilder('comment')
+      .leftJoin('comment.article', 'article')
+      .addSelect('article.title', 'article_title')
+      .orderBy('comment.createdAt', 'DESC');
+
+    if (status) {
+      query.where('comment.status = :status', { status });
+    }
+
+    const { entities, raw } = await query.getRawAndEntities();
+    return entities.map((comment, index) =>
+      Object.assign(comment, { articleTitle: raw[index].article_title as string }),
+    );
+  }
+
   async create(userId: string, dto: CreateCommentDto): Promise<Comment> {
     const articleExists = await this.articlesRepository.existsBy({ id: dto.articleId });
     if (!articleExists) {

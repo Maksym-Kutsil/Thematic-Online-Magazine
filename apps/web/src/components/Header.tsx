@@ -15,6 +15,7 @@ export function Header() {
         <Link href="/issues">Issues</Link>
         <Link href="/subscribe">Subscribe</Link>
         {!loading && user && <Link href="/profile">Profile</Link>}
+        {!loading && user?.role === "admin" && <Link href="/admin">Admin</Link>}
         {!loading && user && (
           <span className="muted">
             {user.displayName} ({user.role})

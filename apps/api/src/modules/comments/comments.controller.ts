@@ -7,6 +7,7 @@ import { UserRole } from '../users/entities/user-role.enum.js';
 import { CommentsService } from './comments.service.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { ModerateCommentDto } from './dto/moderate-comment.dto.js';
+import { CommentStatus } from './entities/comment-status.enum.js';
 
 @ApiTags('comments')
 @Controller('comments')
@@ -17,6 +18,13 @@ export class CommentsController {
   @ApiQuery({ name: 'articleId', required: true })
   listForArticle(@Query('articleId') articleId: string) {
     return this.commentsService.listForArticle(articleId);
+  }
+
+  @Get('moderation')
+  @Auth(UserRole.ADMIN)
+  @ApiQuery({ name: 'status', required: false, enum: CommentStatus })
+  listModerationQueue(@Query('status') status?: CommentStatus) {
+    return this.commentsService.listModerationQueue(status);
   }
 
   @Post()

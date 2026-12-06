@@ -21,6 +21,12 @@ export class ArticlesController {
     return this.articlesService.listPublished(category);
   }
 
+  @Get('admin/all')
+  @Auth(UserRole.AUTHOR, UserRole.ADMIN)
+  listForAdmin(@CurrentUser() user: JwtPayload) {
+    return this.articlesService.listForAdmin({ id: user.sub, role: user.role });
+  }
+
   @Get(':slug')
   @UseGuards(OptionalJwtAuthGuard)
   read(@Param('slug') slug: string, @CurrentUser() user: JwtPayload | undefined) {
