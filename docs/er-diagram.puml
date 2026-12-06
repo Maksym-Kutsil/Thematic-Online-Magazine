@@ -1,0 +1,229 @@
+@startuml er-diagram
+title Thematic Online Magazine — Entity-Relationship Diagram
+
+entity User {
+  * id : uuid
+  --
+  email : varchar <<unique>>
+  passwordHash : varchar
+  displayName : varchar
+  role : enum(reader, author, admin)
+  avatarUrl : varchar?
+  bio : varchar?
+}
+
+entity Category {
+  * id : uuid
+  --
+  name : varchar
+  slug : varchar <<unique>>
+  description : text?
+}
+
+entity Issue {
+  * id : uuid
+  --
+  title : varchar
+  slug : varchar <<unique>>
+  description : text?
+  coverImageUrl : varchar?
+  publishedAt : timestamptz?
+}
+
+entity Article {
+  * id : uuid
+  --
+  title : varchar
+  slug : varchar <<unique>>
+  excerpt : text?
+  body : text
+  status : enum(draft, review, published, archived)
+  accessLevel : enum(free, premium)
+  publishedAt : timestamptz?
+  viewsCount : int
+  authorId : uuid <<FK User>>
+  categoryId : uuid <<FK Category>>
+  issueId : uuid? <<FK Issue>>
+}
+
+entity Media {
+  * id : uuid
+  --
+  articleId : uuid <<FK Article>>
+  type : enum(photo, video)
+  url : varchar
+  caption : varchar?
+  order : int
+}
+
+entity Comment {
+  * id : uuid
+  --
+  articleId : uuid <<FK Article>>
+  userId : uuid <<FK User>>
+  parentId : uuid? <<FK Comment>>
+  body : text
+  status : enum(pending, approved, rejected, spam)
+}
+
+entity Poll {
+  * id : uuid
+  --
+  articleId : uuid? <<FK Article, 1:1>>
+  question : varchar
+}
+entity PollOption {
+  * id : uuid
+  --
+  pollId : uuid <<FK Poll>>
+  label : varchar
+  order : int
+}
+entity PollVote {
+  * id : uuid
+  --
+  pollId : uuid <<FK Poll>>
+  optionId : uuid <<FK PollOption>>
+  userId : uuid <<FK User>>
+  .. unique(pollId, userId) ..
+}
+
+entity Quiz {
+  * id : uuid
+  --
+  articleId : uuid? <<FK Article, 1:1>>
+  title : varchar
+}
+entity QuizQuestion {
+  * id : uuid
+  --
+  quizId : uuid <<FK Quiz>>
+  text : varchar
+  order : int
+}
+entity QuizAnswerOption {
+  * id : uuid
+  --
+  questionId : uuid <<FK QuizQuestion>>
+  label : varchar
+  points : int
+}
+entity QuizResultTier {
+  * id : uuid
+  --
+  quizId : uuid <<FK Quiz>>
+  minScore : int
+  maxScore : int
+  resultLabel : varchar
+  resultDescription : text?
+}
+entity QuizAttempt {
+  * id : uuid
+  --
+  quizId : uuid <<FK Quiz>>
+  userId : uuid <<FK User>>
+  totalScore : int
+  resultTierId : uuid? <<FK QuizResultTier>>
+}
+
+entity Collection {
+  * id : uuid
+  --
+  userId : uuid <<FK User>>
+  title : varchar
+  description : text?
+  isPublic : boolean
+}
+entity CollectionItem {
+  * id : uuid
+  --
+  collectionId : uuid <<FK Collection>>
+  articleId : uuid <<FK Article>>
+  .. unique(collectionId, articleId) ..
+}
+
+entity Subscription {
+  * id : uuid
+  --
+  userId : uuid <<FK User>>
+  plan : enum(free, premium)
+  status : enum(active, expired, canceled)
+  startedAt : timestamptz
+  expiresAt : timestamptz?
+}
+entity Payment {
+  * id : uuid
+  --
+  userId : uuid <<FK User>>
+  subscriptionId : uuid? <<FK Subscription>>
+  amount : decimal
+  currency : varchar
+  status : enum(pending, succeeded, failed)
+  provider : varchar
+}
+
+entity Partner {
+  * id : uuid
+  --
+  name : varchar
+  logoUrl : varchar?
+  websiteUrl : varchar?
+  description : text?
+}
+entity AdCampaign {
+  * id : uuid
+  --
+  partnerId : uuid <<FK Partner>>
+  title : varchar
+  creativeUrl : varchar
+  targetUrl : varchar
+  placement : enum(article_inline, sponsor_label)
+  startDate : timestamptz
+  endDate : timestamptz?
+  isActive : boolean
+}
+entity AdImpression {
+  * id : uuid
+  --
+  campaignId : uuid <<FK AdCampaign>>
+  articleId : uuid? <<FK Article>>
+  userId : uuid? <<FK User>>
+  type : enum(view, click)
+}
+
+User ||--o{ Article : writes
+Category ||--o{ Article : groups
+Issue ||--o{ Article : "collects (monthly issue)"
+Article ||--o{ Media : has
+Article ||--o{ Comment : has
+User ||--o{ Comment : writes
+Comment ||--o{ Comment : replies
+
+Article ||--o| Poll : "1:1 (optional)"
+Poll ||--o{ PollOption : has
+PollOption ||--o{ PollVote : receives
+Poll ||--o{ PollVote : has
+User ||--o{ PollVote : casts
+
+Article ||--o| Quiz : "1:1 (optional)"
+Quiz ||--o{ QuizQuestion : has
+QuizQuestion ||--o{ QuizAnswerOption : has
+Quiz ||--o{ QuizResultTier : has
+Quiz ||--o{ QuizAttempt : has
+User ||--o{ QuizAttempt : takes
+QuizResultTier ||--o{ QuizAttempt : classifies
+
+User ||--o{ Collection : owns
+Collection ||--o{ CollectionItem : has
+Article ||--o{ CollectionItem : "saved as"
+
+User ||--o{ Subscription : has
+User ||--o{ Payment : pays
+Subscription ||--o{ Payment : "settled by"
+
+Partner ||--o{ AdCampaign : sponsors
+AdCampaign ||--o{ AdImpression : tracked
+Article ||--o{ AdImpression : "shown on"
+User ||--o{ AdImpression : "attributed to"
+
+@enduml

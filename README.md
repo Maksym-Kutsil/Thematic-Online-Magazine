@@ -41,6 +41,8 @@ docs/
   patterns.md          — design pattern map and where each one is applied
   use-case-diagram.puml — PlantUML use case diagram (Guest/Reader/Author/Admin)
   class-diagram.puml    — PlantUML class diagram, GoF patterns color-coded by stereotype
+  er-diagram.puml       — PlantUML entity-relationship diagram of the database
+  report.md             — coursework report (Ukrainian), follows the assignment's required structure
 docker-compose.yml
 .env.example
 ```
@@ -105,6 +107,11 @@ admin panel.
 - [`docs/class-diagram.puml`](docs/class-diagram.puml) — class diagram with each
   pattern's classes colored by a `<<PatternName>>` stereotype, plus the
   `ArticlesService.read()` scenario wiring four patterns together.
+- [`docs/er-diagram.puml`](docs/er-diagram.puml) — entity-relationship diagram
+  of the PostgreSQL schema.
+- [`docs/report.md`](docs/report.md) — the full coursework report (Ukrainian),
+  structured per the assignment's required sections (use case diagram, class
+  diagram with patterns, tech stack, code walkthrough, results, repo link).
 
 Open the `.puml` files with a PlantUML renderer (VS Code "PlantUML" extension,
 IntelliJ plugin, or plantuml.com/plantuml) to view the diagrams.
