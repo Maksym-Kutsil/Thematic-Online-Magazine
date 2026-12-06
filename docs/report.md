@@ -45,6 +45,8 @@ Git-репозиторій з власною історією комітів) в
 
 ## 2. Use Case діаграма системи
 
+![Use Case діаграма](images/use-case-diagram.png)
+
 Джерело діаграми: [`docs/use-case-diagram.puml`](use-case-diagram.puml).
 
 Діаграма побудована навколо чотирьох акторів, пов'язаних відношенням
@@ -79,6 +81,8 @@ Guest <|-- Reader <|-- Author <|-- Admin
 ---
 
 ## 3. Діаграма класів системи (GoF-патерни позначено кольором)
+
+![Діаграма класів з виділеними GoF-патернами](images/class-diagram.png)
 
 Джерело діаграми: [`docs/class-diagram.puml`](class-diagram.puml). Кожен клас,
 що бере участь у реалізації конкретного GoF-патерна, позначений стереотипом
@@ -298,6 +302,8 @@ Factory Method (ContentFactory створює ArticleView за даними ст
 
 ### 4.1 ER-діаграма бази даних
 
+![ER-діаграма бази даних](images/er-diagram.png)
+
 Джерело: [`docs/er-diagram.puml`](er-diagram.puml). Схема містить 20
 сутностей: `User`, `Category`, `Issue`, `Article`, `Media`, `Comment`,
 `Poll`/`PollOption`/`PollVote`, `Quiz`/`QuizQuestion`/`QuizAnswerOption`/
@@ -436,7 +442,10 @@ HTTP-запити) протягом розробки; для остаточно�
 | 14 | Swagger-документація REST API | `http://localhost:3000/api/docs` |
 | 15 | Структура таблиць у БД (`\dt` / pgAdmin) | PostgreSQL, контейнер `thematic-online-magazine-postgres-1` |
 
-*(Місце для скріншотів — вставити при фінальному оформленні звіту.)*
+*(Діаграми з розділів 2–4 уже вставлені як зображення (`docs/images/`). Скріншоти
+UI за сценаріями вище потрібно зробити самостійно, запустивши застосунок
+локально — живий рендер сторінок у браузері недоступний у середовищі, де
+готувався цей звіт.)*
 
 ---
 

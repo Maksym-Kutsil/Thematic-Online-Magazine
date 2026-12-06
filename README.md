@@ -42,6 +42,7 @@ docs/
   use-case-diagram.puml — PlantUML use case diagram (Guest/Reader/Author/Admin)
   class-diagram.puml    — PlantUML class diagram, GoF patterns color-coded by stereotype
   er-diagram.puml       — PlantUML entity-relationship diagram of the database
+  images/               — rendered PNGs of the three diagrams above, embedded in report.md
   report.md             — coursework report (Ukrainian), follows the assignment's required structure
 docker-compose.yml
 .env.example
