@@ -110,9 +110,10 @@ admin panel.
   `ArticlesService.read()` scenario wiring four patterns together.
 - [`docs/er-diagram.puml`](docs/er-diagram.puml) — entity-relationship diagram
   of the PostgreSQL schema.
-- [`docs/report.md`](docs/report.md) — the full coursework report (Ukrainian),
-  structured per the assignment's required sections (use case diagram, class
-  diagram with patterns, tech stack, code walkthrough, results, repo link).
+- [`docs/report.md`](docs/report.md) / [`docs/report.pdf`](docs/report.pdf) —
+  the full coursework report (Ukrainian), structured per the assignment's
+  required sections (use case diagram, class diagram with patterns, tech
+  stack, code walkthrough, results with live UI screenshots, repo link).
 
 Open the `.puml` files with a PlantUML renderer (VS Code "PlantUML" extension,
 IntelliJ plugin, or plantuml.com/plantuml) to view the diagrams.
