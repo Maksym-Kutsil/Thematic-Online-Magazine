@@ -15,7 +15,8 @@ is premium-only (ad-free, with exclusive photos/videos and branded partner conte
   simulated checkout
 - **Partnerships** — branded ad integrations within articles
 - **Notifications** — new issue releases, exclusive content, partner promotions
-- **Admin panel** — manage rubrics, articles, issues, polls, partners, ad campaigns; reports
+- **Admin panel** — article lifecycle (draft → review → published → archived),
+  category CRUD, monthly issue creation, comment moderation queue, reports dashboard
 
 ## Stack
 
@@ -35,9 +36,11 @@ Template Method, Singleton) are documented in [`docs/patterns.md`](docs/patterns
 ```
 apps/
   api/   — NestJS application (controllers → services → repositories)
-  web/   — Next.js application
+  web/   — Next.js application (public site + /admin panel)
 docs/
-  patterns.md — design pattern map and where each one is applied
+  patterns.md          — design pattern map and where each one is applied
+  use-case-diagram.puml — PlantUML use case diagram (Guest/Reader/Author/Admin)
+  class-diagram.puml    — PlantUML class diagram, GoF patterns color-coded by stereotype
 docker-compose.yml
 .env.example
 ```
@@ -76,6 +79,8 @@ npm run dev:web
 
 Demo accounts created by the seed script (password for all: `password123`):
 `admin@magazine.test`, `author@magazine.test`, `reader@magazine.test`.
+Log in as `admin@magazine.test` and open `/admin` on the frontend for the
+admin panel.
 
 ## Useful scripts (from the root)
 
@@ -90,11 +95,25 @@ Demo accounts created by the seed script (password for all: `password123`):
 | `npm run migration:run --workspace api` | Apply pending migrations |
 | `npm run seed --workspace api` | Reset and load demo data (requires a build first) |
 
+## Design documentation
+
+- [`docs/patterns.md`](docs/patterns.md) — where each of the 12 GoF patterns lives
+  in the codebase, plus the "patterns working together" scenario
+  (`ArticlesService.read()` = Factory Method → Strategy → Proxy → Decorator).
+- [`docs/use-case-diagram.puml`](docs/use-case-diagram.puml) — actors
+  (Guest/Reader/Author/Admin) and their use cases.
+- [`docs/class-diagram.puml`](docs/class-diagram.puml) — class diagram with each
+  pattern's classes colored by a `<<PatternName>>` stereotype, plus the
+  `ArticlesService.read()` scenario wiring four patterns together.
+
+Open the `.puml` files with a PlantUML renderer (VS Code "PlantUML" extension,
+IntelliJ plugin, or plantuml.com/plantuml) to view the diagrams.
+
 ## Development status
 
-The project is under active development. Current stage: database schema is in
-place — all core entities (users, categories, articles, media, issues, comments,
-polls/quizzes, collections, subscriptions, payments, partners, ad campaigns) are
-modeled, migrated, and seeded with demo data. No business logic, auth, or design
-patterns wired up yet. Progress by step and pattern is tracked in
-`docs/patterns.md` and the commit history.
+All 12 design patterns, REST modules (auth, categories, articles, issues,
+comments, interactive/polls+quizzes, collections, subscriptions, ads/partners,
+admin reports), the public Next.js frontend, and the admin panel (article
+lifecycle management, category/issue CRUD, comment moderation, reports) are
+implemented and covered by unit tests (`apps/api`, vitest). Progress by step
+and pattern is tracked in `docs/patterns.md` and the commit history.

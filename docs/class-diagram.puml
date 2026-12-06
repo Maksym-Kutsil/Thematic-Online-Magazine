@@ -1,0 +1,232 @@
+@startuml class-diagram
+title Thematic Online Magazine — Class Diagram (GoF patterns color-coded)
+
+skinparam class {
+  BackgroundColor<<Singleton>> #FFE08A
+  BackgroundColor<<FactoryMethod>> #A7E8BD
+  BackgroundColor<<Builder>> #B9E2FA
+  BackgroundColor<<Composite>> #D7C4F0
+  BackgroundColor<<Proxy>> #F7B7A3
+  BackgroundColor<<Decorator>> #F6D1E0
+  BackgroundColor<<Adapter>> #FAD9A0
+  BackgroundColor<<State>> #A9D6E5
+  BackgroundColor<<Strategy>> #C9E4A4
+  BackgroundColor<<Observer>> #E8C1E0
+  BackgroundColor<<ChainOfResponsibility>> #F4A8A8
+  BackgroundColor<<TemplateMethod>> #BFD8D2
+}
+
+' ===================== Singleton =====================
+class AppConfig <<Singleton>> {
+  -static instance: AppConfig
+  -constructor()
+  +static getInstance(): AppConfig
+  +postgres
+  +jwt
+  +port
+}
+
+' ===================== Factory Method =====================
+interface ArticleView <<FactoryMethod>> {
+  +render(): ArticleViewPayload
+}
+class ContentFactory <<FactoryMethod>> {
+  +static createFor(article, poll, quiz): ArticleView
+}
+class ArticleContentView <<FactoryMethod>>
+class PollContentView <<FactoryMethod>>
+class QuizContentView <<FactoryMethod>>
+class GalleryContentView <<FactoryMethod>>
+ArticleView <|.. ArticleContentView
+ArticleView <|.. PollContentView
+ArticleView <|.. QuizContentView
+ArticleView <|.. GalleryContentView
+ContentFactory ..> ArticleView : creates
+
+interface AccessPolicy <<Strategy>> {
+  +canAccess(article): boolean
+}
+class AccessPolicyFactory <<FactoryMethod>> {
+  +static createFor(plan): AccessPolicy
+}
+AccessPolicyFactory ..> AccessPolicy : creates
+
+' ===================== Builder =====================
+class SpecialIssueBuilder <<Builder>> {
+  +setPeriod(year, month)
+  +setDescription(text)
+  +addSection(categoryId, articleIds)
+  +build(): SpecialIssueBlueprint
+}
+class SpecialIssueDirector <<Builder>> {
+  +buildMonthlyIssue(builder, input): SpecialIssueBlueprint
+}
+class SpecialIssueBlueprint <<Builder>>
+SpecialIssueDirector ..> SpecialIssueBuilder : directs
+SpecialIssueBuilder ..> SpecialIssueBlueprint : builds
+
+' ===================== Composite =====================
+interface ContentNode <<Composite>> {
+  +getTitle(): string
+  +countArticles(): number
+  +collectArticles(): Article[]
+  +getChildren(): ContentNode[]
+}
+class ArticleNode <<Composite>>
+class RubricNode <<Composite>>
+class IssueNode <<Composite>>
+class CollectionNode <<Composite>>
+ContentNode <|.. ArticleNode
+ContentNode <|.. RubricNode
+ContentNode <|.. IssueNode
+ContentNode <|.. CollectionNode
+RubricNode o-- "*" ArticleNode : children
+IssueNode o-- "*" RubricNode : children
+CollectionNode o-- "*" ArticleNode : children
+
+' ===================== Proxy =====================
+class PremiumContentProxy <<Proxy>> {
+  -realView: ArticleView
+  -accessPolicy: AccessPolicy
+  +render(): ArticleViewPayload
+}
+ArticleView <|.. PremiumContentProxy
+PremiumContentProxy o-- ArticleView : wraps (real subject)
+PremiumContentProxy ..> AccessPolicy : uses
+
+' ===================== Decorator =====================
+abstract class ArticleViewDecorator <<Decorator>> {
+  #wrapped: ArticleView
+  +render(): ArticleViewPayload
+}
+class AdInjectingDecorator <<Decorator>>
+class SponsorLabelDecorator <<Decorator>>
+ArticleView <|.. ArticleViewDecorator
+ArticleViewDecorator <|-- AdInjectingDecorator
+ArticleViewDecorator <|-- SponsorLabelDecorator
+ArticleViewDecorator o-- ArticleView : wraps
+
+' ===================== State =====================
+class ArticleLifecycle <<State>> {
+  -state: ArticleState
+  +submitForReview()
+  +publish()
+  +archive()
+  +revertToDraft()
+}
+interface ArticleState <<State>> {
+  +submitForReview()
+  +publish()
+  +archive()
+  +revertToDraft()
+}
+class DraftState <<State>>
+class ReviewState <<State>>
+class PublishedState <<State>>
+class ArchivedState <<State>>
+ArticleState <|.. DraftState
+ArticleState <|.. ReviewState
+ArticleState <|.. PublishedState
+ArticleState <|.. ArchivedState
+ArticleLifecycle o-- ArticleState : current state
+
+' ===================== Strategy =====================
+class FreeAccessPolicy <<Strategy>>
+class PremiumAccessPolicy <<Strategy>>
+AccessPolicy <|.. FreeAccessPolicy
+AccessPolicy <|.. PremiumAccessPolicy
+
+interface RecommendationStrategy <<Strategy>> {
+  +recommend(reader): Article[]
+}
+class SameCategoryRecommendationStrategy <<Strategy>>
+class MostPopularRecommendationStrategy <<Strategy>>
+RecommendationStrategy <|.. SameCategoryRecommendationStrategy
+RecommendationStrategy <|.. MostPopularRecommendationStrategy
+class RecommendationEngine <<Strategy>> {
+  -strategy: RecommendationStrategy
+}
+RecommendationEngine o-- RecommendationStrategy
+
+interface AdSelectionStrategy <<Strategy>> {
+  +select(campaigns, context): AdCampaign
+}
+class RandomAdSelectionStrategy <<Strategy>>
+class PlacementMatchAdSelectionStrategy <<Strategy>>
+AdSelectionStrategy <|.. RandomAdSelectionStrategy
+AdSelectionStrategy <|.. PlacementMatchAdSelectionStrategy
+class AdSelector <<Strategy>> {
+  -strategy: AdSelectionStrategy
+}
+AdSelector o-- AdSelectionStrategy
+
+' ===================== Observer =====================
+class NotificationCenter <<Observer>> {
+  -observers: NotificationObserver[]
+  +subscribe(observer)
+  +notify(event)
+}
+interface NotificationObserver <<Observer>> {
+  +handle(event)
+}
+class EmailNotificationObserver <<Observer>>
+class InAppNotificationObserver <<Observer>>
+class PushNotificationObserver <<Observer>>
+NotificationObserver <|.. EmailNotificationObserver
+NotificationObserver <|.. InAppNotificationObserver
+NotificationObserver <|.. PushNotificationObserver
+NotificationCenter o-- "*" NotificationObserver
+
+' ===================== Chain of Responsibility =====================
+abstract class CommentModerationHandler <<ChainOfResponsibility>> {
+  -next: CommentModerationHandler
+  +setNext(handler)
+  +handle(context): ModerationResult
+}
+class SpamKeywordHandler <<ChainOfResponsibility>>
+class ProfanityHandler <<ChainOfResponsibility>>
+class LinkHandler <<ChainOfResponsibility>>
+CommentModerationHandler <|-- SpamKeywordHandler
+CommentModerationHandler <|-- ProfanityHandler
+CommentModerationHandler <|-- LinkHandler
+CommentModerationHandler o-- CommentModerationHandler : next
+
+' ===================== Adapter =====================
+interface SocialShareAdapter <<Adapter>> {
+  +share(payload): ShareResult
+}
+class FacebookShareAdapter <<Adapter>>
+class XShareAdapter <<Adapter>>
+class TelegramShareAdapter <<Adapter>>
+class FacebookSdkClient <<Adapter>>
+class XSdkClient <<Adapter>>
+class TelegramSdkClient <<Adapter>>
+SocialShareAdapter <|.. FacebookShareAdapter
+SocialShareAdapter <|.. XShareAdapter
+SocialShareAdapter <|.. TelegramShareAdapter
+FacebookShareAdapter o-- FacebookSdkClient : adaptee
+XShareAdapter o-- XSdkClient : adaptee
+TelegramShareAdapter o-- TelegramSdkClient : adaptee
+
+' ===================== Template Method =====================
+abstract class InteractiveResultCalculator <<TemplateMethod>> {
+  +calculate(input): Result
+  #validate(input)
+  #tally(input)
+  #determineResult(tally): Result
+}
+class PollResultCalculator <<TemplateMethod>>
+class QuizResultCalculator <<TemplateMethod>>
+InteractiveResultCalculator <|-- PollResultCalculator
+InteractiveResultCalculator <|-- QuizResultCalculator
+
+' ===================== Key "patterns together" scenario =====================
+class ArticlesService {
+  +read(slug, viewerUserId): ArticleViewPayload
+}
+ArticlesService ..> ContentFactory : 1. create view
+ArticlesService ..> AccessPolicyFactory : 2. resolve policy
+ArticlesService ..> PremiumContentProxy : 3. guard access
+ArticlesService ..> ArticleViewDecorator : 4. decorate (ads)
+
+@enduml
