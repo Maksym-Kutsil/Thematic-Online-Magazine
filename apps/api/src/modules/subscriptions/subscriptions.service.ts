@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EmailNotificationObserver } from '../notifications/observer/email-notification-observer.js';
-import { InAppNotificationObserver } from '../notifications/observer/in-app-notification-observer.js';
-import { NotificationCenter } from '../notifications/observer/notification-center.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { User } from '../users/entities/user.entity.js';
 import { CheckoutDto } from './dto/checkout.dto.js';
 import { PaymentStatus } from './entities/payment-status.enum.js';
@@ -17,19 +15,12 @@ const SUBSCRIPTION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class SubscriptionsService {
-  /** Observer (GoF): notifies every channel when a checkout activates a subscription. */
-  private readonly notificationCenter = new NotificationCenter();
-  private readonly inAppObserver = new InAppNotificationObserver();
-  private readonly emailObserver = new EmailNotificationObserver('notifications@magazine.test');
-
   constructor(
     @InjectRepository(Subscription) private readonly subscriptionsRepository: Repository<Subscription>,
     @InjectRepository(Payment) private readonly paymentsRepository: Repository<Payment>,
     @InjectRepository(User) private readonly usersRepository: Repository<User>,
-  ) {
-    this.notificationCenter.subscribe(this.inAppObserver);
-    this.notificationCenter.subscribe(this.emailObserver);
-  }
+    private readonly notifications: NotificationsService,
+  ) {}
 
   async getMine(userId: string): Promise<Subscription | null> {
     return this.subscriptionsRepository.findOne({
@@ -65,7 +56,7 @@ export class SubscriptionsService {
     );
 
     const user = await this.usersRepository.findOneBy({ id: userId });
-    this.notificationCenter.publish({
+    this.notifications.publish({
       type: 'subscription-activated',
       userEmail: user?.email ?? 'unknown',
       plan: dto.plan,
@@ -74,8 +65,8 @@ export class SubscriptionsService {
     return { subscription, payment };
   }
 
-  /** Exposes what the Observer channels actually received, for verification/demo purposes. */
+  /** Exposes what the Observer's in-app channel actually received, for verification/demo purposes. */
   getNotificationFeed() {
-    return this.inAppObserver.feed;
+    return this.notifications.getInAppFeed();
   }
 }

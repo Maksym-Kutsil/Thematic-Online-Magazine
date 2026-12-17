@@ -215,6 +215,40 @@ export interface CreateMonthlyIssueInput {
   sections: { categoryId: string; articleIds: string[] }[];
 }
 
+export interface PartnerDto {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+  websiteUrl: string | null;
+  description: string | null;
+}
+
+export type AdCampaignPlacementValue = "article_inline" | "sidebar" | "sponsor_label";
+
+export interface AdCampaignDto {
+  id: string;
+  partnerId: string;
+  partner?: PartnerDto;
+  title: string;
+  creativeUrl: string;
+  targetUrl: string;
+  placement: AdCampaignPlacementValue;
+  startDate: string;
+  endDate: string | null;
+  isActive: boolean;
+}
+
+export interface CreateAdCampaignInput {
+  partnerId: string;
+  title: string;
+  creativeUrl: string;
+  targetUrl: string;
+  placement: AdCampaignPlacementValue;
+  startDate: string;
+  endDate?: string;
+  isActive?: boolean;
+}
+
 export const api = {
   register: (input: { email: string; password: string; displayName: string }) =>
     apiFetch<AuthResponse>("/auth/register", { method: "POST", body: input }),
@@ -292,6 +326,20 @@ export const api = {
   deleteIssue: (id: string) => apiFetch<void>(`/issues/${id}`, { method: "DELETE" }),
 
   getNotificationFeed: () => apiFetch<NotificationFeedItem[]>("/subscriptions/notifications"),
+
+  listPartnersAdmin: () => apiFetch<PartnerDto[]>("/partners"),
+  createPartner: (input: { name: string; logoUrl?: string; websiteUrl?: string; description?: string }) =>
+    apiFetch<PartnerDto>("/partners", { method: "POST", body: input }),
+  updatePartner: (id: string, input: Partial<{ name: string; logoUrl: string; websiteUrl: string; description: string }>) =>
+    apiFetch<PartnerDto>(`/partners/${id}`, { method: "PATCH", body: input }),
+  deletePartner: (id: string) => apiFetch<void>(`/partners/${id}`, { method: "DELETE" }),
+
+  listAdCampaignsAdmin: () => apiFetch<AdCampaignDto[]>("/ads/campaigns"),
+  createAdCampaign: (input: CreateAdCampaignInput) =>
+    apiFetch<AdCampaignDto>("/ads/campaigns", { method: "POST", body: input }),
+  updateAdCampaign: (id: string, input: Partial<CreateAdCampaignInput>) =>
+    apiFetch<AdCampaignDto>(`/ads/campaigns/${id}`, { method: "PATCH", body: input }),
+  deleteAdCampaign: (id: string) => apiFetch<void>(`/ads/campaigns/${id}`, { method: "DELETE" }),
 
   listCommentsModeration: (status?: string) =>
     apiFetch<CommentModerationDto[]>(`/comments/moderation${status ? `?status=${status}` : ""}`),

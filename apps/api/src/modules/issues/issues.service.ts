@@ -4,6 +4,7 @@ import { In, Repository } from 'typeorm';
 import { Article } from '../articles/entities/article.entity.js';
 import { ArticleStatus } from '../articles/entities/article-status.enum.js';
 import { Category } from '../categories/entities/category.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { buildIssueTree } from './composite/build-issue-tree.js';
 import { CreateMonthlyIssueDto } from './dto/create-monthly-issue.dto.js';
 import { UpdateIssueDto } from './dto/update-issue.dto.js';
@@ -32,6 +33,7 @@ export class IssuesService {
     @InjectRepository(Issue) private readonly issuesRepository: Repository<Issue>,
     @InjectRepository(Article) private readonly articlesRepository: Repository<Article>,
     @InjectRepository(Category) private readonly categoriesRepository: Repository<Category>,
+    private readonly notifications: NotificationsService,
   ) {}
 
   list(): Promise<Issue[]> {
@@ -113,6 +115,15 @@ export class IssuesService {
     const allArticleIds = blueprint.sections.flatMap((section) => section.articleIds);
     if (allArticleIds.length > 0) {
       await this.articlesRepository.update({ id: In(allArticleIds) }, { issueId: issue.id });
+    }
+
+    /** Observer (GoF): announce the new issue to subscribers as soon as it's published. */
+    if (issue.publishedAt) {
+      this.notifications.publish({
+        type: 'issue-published',
+        issueTitle: issue.title,
+        issueSlug: issue.slug,
+      });
     }
 
     return issue;

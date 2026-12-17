@@ -16,7 +16,8 @@ is premium-only (ad-free, with exclusive photos/videos and branded partner conte
 - **Partnerships** — branded ad integrations within articles
 - **Notifications** — new issue releases, exclusive content, partner promotions
 - **Admin panel** — article lifecycle (draft → review → published → archived),
-  category CRUD, monthly issue creation, comment moderation queue, reports dashboard
+  category CRUD, monthly issue creation, comment moderation queue, partner and
+  ad campaign CRUD, reports dashboard
 
 ## Stack
 

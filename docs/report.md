@@ -308,11 +308,18 @@ Request`, а не дає впасти серверу з `500`.
 одночасно піти кількома незалежними каналами сповіщень, що можуть додаватись
 чи вимикатись без зміни коду, який публікує подію.
 
-**Особливість:** `SubscriptionsService` підписує `InAppNotificationObserver`
-і `EmailNotificationObserver` на `NotificationCenter` і публікує подію
-`subscription-activated` при кожному `POST /subscriptions/checkout`; feed
-in-app-каналу доступний адміністратору через `GET /subscriptions/notifications`
-і відображений на сторінці `/admin/notifications`.
+**Особливість:** `NotificationCenter` і три спостерігачі живуть в одному
+`NotificationsService` (Singleton-за-DI — NestJS тримає рівно один екземпляр
+на застосунок), яким діляться `SubscriptionsService`, `ArticlesService`,
+`IssuesService` і `AdsService`, тож усі чотири типи подій зі специфікації
+варіанту потрапляють в один і той самий feed: `subscription-activated`
+(`POST /subscriptions/checkout`), `exclusive-content` (публікація
+преміум-статті вперше — `PATCH /articles/:id/status`), `issue-published`
+(створення спецвипуску з `publishNow: true` — `POST /issues/monthly`) і
+`partner-promotion` (створення рекламної кампанії — `POST /ads/campaigns`).
+Feed in-app-каналу доступний адміністратору через
+`GET /subscriptions/notifications` і відображений на сторінці
+`/admin/notifications`.
 
 <div class="keep3">
 
@@ -451,10 +458,10 @@ JWT-автентифікація реалізована вручну на `@nest
 | `interactive` | Опитування і тести: голосування, підрахунок результатів (Template Method) |
 | `collections` | Особисті підбірки читача (Composite-листя — статті) |
 | `subscriptions` | Симуляція оплати, активна підписка, публікація подій (Observer) |
-| `ads` | Рекламні кампанії, підбір банера (Strategy), трекінг показів/кліків |
-| `partners` | Партнери, що фінансують рекламні кампанії |
+| `ads` | CRUD партнерів і рекламних кампаній (адмінка), підбір банера (Strategy), трекінг показів/кліків, публікує `partner-promotion` (Observer) |
+| `partners` | Сутність `Partner`, що фінансує рекламні кампанії (CRUD — у модулі `ads`) |
 | `recommendations` | `RecommendationStrategy`/`RecommendationEngine` (підключено до `articles`) |
-| `notifications` | `NotificationCenter`/`*Observer` (підключено до `subscriptions`) |
+| `notifications` | Спільний `NotificationsService` (`NotificationCenter`/`*Observer`), підключений до `subscriptions`, `articles`, `issues` і `ads` |
 | `admin` | Агреговані звіти (`GET /admin/reports`) для адмін-панелі |
 
 Наскрізні (`apps/api/src/common/`): `AppConfig` (Singleton), базова сутність
@@ -472,7 +479,8 @@ JWT-автентифікація реалізована вручну на `@nest
   випуски, логін/реєстрація, профіль, підписка/оплата.
 - `app/admin/` — адмін-панель (доступна лише ролі `admin`): статті
   (life-cycle переходи), рубрики, спецвипуски (конструктор секцій за
-  рубриками), черга модерації коментарів, стрічка сповіщень, звіти.
+  рубриками), черга модерації коментарів, партнери, рекламні кампанії,
+  стрічка сповіщень, звіти.
 
 ### 6.3 REST API (вибірково; повний список — Swagger `/api/docs`)
 
@@ -481,7 +489,8 @@ JWT-автентифікація реалізована вручну на `@nest
 `GET/POST /issues`, `POST /issues/monthly`, `GET/POST /comments`,
 `GET /comments/moderation`, `GET/POST /polls/:id/{vote,results}`,
 `GET/POST /quizzes/:id/attempts`, `POST /subscriptions/checkout`,
-`GET /subscriptions/notifications`, `POST /ads/impressions`,
+`GET /subscriptions/notifications`, `GET/POST/PATCH/DELETE /partners`,
+`GET/POST/PATCH/DELETE /ads/campaigns`, `POST /ads/impressions`,
 `GET /admin/reports`.
 
 ---

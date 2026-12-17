@@ -8,6 +8,7 @@ import { RandomAdSelectionStrategy } from '../ads/strategy/random-ad-selection-s
 import { Category } from '../categories/entities/category.entity.js';
 import { Poll } from '../interactive/entities/poll.entity.js';
 import { Quiz } from '../interactive/entities/quiz.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { MostPopularRecommendationStrategy } from '../recommendations/strategy/most-popular-recommendation-strategy.js';
 import { RecommendationEngine } from '../recommendations/strategy/recommendation-engine.js';
 import { SameCategoryRecommendationStrategy } from '../recommendations/strategy/same-category-recommendation-strategy.js';
@@ -26,6 +27,7 @@ import { CreateArticleDto } from './dto/create-article.dto.js';
 import type { ArticleTransitionAction } from './dto/transition-article-status.dto.js';
 import { UpdateArticleDto } from './dto/update-article.dto.js';
 import { Article } from './entities/article.entity.js';
+import { ArticleAccessLevel } from './entities/article-access-level.enum.js';
 import { ArticleStatus } from './entities/article-status.enum.js';
 import { ArticleLifecycle } from './lifecycle/article-lifecycle.js';
 import { InvalidArticleTransitionError } from './lifecycle/invalid-article-transition.error.js';
@@ -41,6 +43,7 @@ export class ArticlesService {
     @InjectRepository(Quiz) private readonly quizzesRepository: Repository<Quiz>,
     @InjectRepository(Subscription) private readonly subscriptionsRepository: Repository<Subscription>,
     @InjectRepository(AdCampaign) private readonly adCampaignsRepository: Repository<AdCampaign>,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async listPublished(categorySlug?: string): Promise<Article[]> {
@@ -143,10 +146,23 @@ export class ArticlesService {
     }
 
     article.status = lifecycle.status;
-    if (article.status === ArticleStatus.PUBLISHED && !article.publishedAt) {
+    const isFirstPublish = article.status === ArticleStatus.PUBLISHED && !article.publishedAt;
+    if (isFirstPublish) {
       article.publishedAt = new Date();
     }
-    return this.articlesRepository.save(article);
+
+    const saved = await this.articlesRepository.save(article);
+
+    /** Observer (GoF): announce freshly published exclusive content to subscribers. */
+    if (isFirstPublish && saved.accessLevel === ArticleAccessLevel.PREMIUM) {
+      this.notifications.publish({
+        type: 'exclusive-content',
+        articleTitle: saved.title,
+        articleSlug: saved.slug,
+      });
+    }
+
+    return saved;
   }
 
   async remove(id: string, currentUser: { id: string; role: UserRole }): Promise<void> {
